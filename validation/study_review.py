@@ -20,7 +20,7 @@ from study_open import SYS, design, strip, geometry, YRS, cbar
 
 YEAR = 365.25 * 86400.0
 
-# figures published for the four fractured examples, and the basis on which each was stated (Table C1 of the manuscript)
+# figures published for the four fractured examples, and the basis on which each was stated (the table of capacity bases in the benchmark manuscript)
 TARGETS = {
     10: [dict(value=3.0, basis="not stated", note="lower end of the 3-5 MWe of the classification")],
     14: [dict(value=3.5, basis="gross", note="Project Red, 30-day test, peak (Norbeck and Latimer, 2023)")],

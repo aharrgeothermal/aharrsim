@@ -1,5 +1,27 @@
 # Change history
 
+## 2.5.1 (17 November 2026)
+
+Name, documentation and figures, and one post-processing script: the solver, the scripts' calculations and every result file of 2.5.0 are unchanged.
+
+- The simulator is written **AHARRsim**. The Python package, the command and the repository remain `aharrsim`.
+- The work is now reported in two manuscripts: "AHARRsim: an open-source transient wellbore–reservoir–plant simulator for geothermal systems" (formulation, verification, comparison with GEOPHIRES-X) and
+  "Thermal resource requirements for geothermal power: effects of net-output accounting and flow heterogeneity" (reference cases, sizing for net and gross targets,
+  flow heterogeneity, screening charts, public project records), with an additional file. `REPRODUCE.md` follows the tables, figures and sections of the two.
+- `paper/make_figs.py` draws the figures of both manuscripts by name (`python paper/make_figs.py A`, `B`, `S` for the additional file, or names such as `verif temps`). The
+  verification figure has a new panel, the convergence to the exact steady solutions (`V1_steady.json`, `V9_single_well.json`), and the comparison of the
+  screening form with the full chain (`ST2_confirm.json`) is a figure of its own. The thirteen figure files that were tracked in `paper/figs/` are removed:
+  nine of them were drawings older than the figure script of 2.5.0, and the folder is in `.gitignore`. The script draws the figures into it.
+- Comments in `validation/study_review.py` and `validation/study_cl_timeouts.py` no longer quote table numbers of the manuscript.
+- New `validation/ambient.py` (→ `results/AM_ambient.json`): the sensitivity of the plant output to ambient temperature, evaluated with the plant models on the
+  stream that each case delivers at its horizon; no simulation is run. It gives the figures of the manuscripts (binary output lower by 16–31 %, 30–55 % and
+  42–72 % at 25, 35 and 45 °C ambient; flash and steam output lower by 5–11 % with the condenser at 50 °C), which until now only the report script of
+  release 2.0 produced.
+- `report/build_dt_report.py` and `report/build_st_report.py` built the reports of releases 2.0 and 2.1. They read result fields that the case study no longer
+  writes and do not run against the present results; the two reports are kept as built. The README says so.
+- `REPRODUCE.md` states where each command is run: the validation scripts from `validation/`, the figure script, the running example and the tests from the
+  repository root.
+
 ## 2.5.0 (16 November 2026)
 
 **Calculations asked for in the review of the manuscript.** The solver is that of 2.4: the 22 benchmark cases were run again and give the 2.4 results in every

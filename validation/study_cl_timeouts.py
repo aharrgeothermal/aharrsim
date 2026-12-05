@@ -10,7 +10,7 @@ that batch: laterals and verticals of 6 1/8 in at 100 kg/s, and 125 kg/s through
     python study_cl_timeouts.py loads             -> adds to results/RV7_type8_inlet_pressure.json the circulation power that follows from
         the stored losses (loss + 0.3 MPa of plant, pump efficiency 0.7); no solver run
     python study_cl_timeouts.py flows             -> results/RV7_type8_flows.json
-        the same loop balance at 20, 30 and 50 kg/s with 2 MPa at the inlet: the flows of the sensitivity table (Table 6)
+        the same loop balance at 20, 30 and 50 kg/s with 2 MPa at the inlet: the flows of the closed-loop sensitivity table of the benchmark manuscript
 """
 from __future__ import annotations
 

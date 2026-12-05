@@ -1,4 +1,4 @@
-"""aharrsim - transient wellbore-reservoir-plant simulator for geothermal wells.
+"""AHARRsim - transient wellbore-reservoir-plant simulator for geothermal wells (Python package aharrsim).
 
 The core is a coaxial closed loop: cold water is pumped down the annulus and returns
 hot up an (insulated) centre tubing; the rock supplies heat by conduction only.  The
@@ -12,7 +12,7 @@ from .case import Case, case_from_dict, DAY, YEAR, INCH
 from .simulator import Simulator, Results
 from .props import WaterIAPWS, ConstantFluid
 
-__version__ = "2.5.0"
+__version__ = "2.5.1"
 
 
 def load_case(path):

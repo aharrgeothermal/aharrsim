@@ -1,6 +1,6 @@
-# aharrsim — transient wellbore–reservoir–plant simulator for geothermal wells
+# AHARRsim — transient wellbore–reservoir–plant simulator for geothermal wells
 
-Version 2.5 (November 2026). The core is a transient heat-transfer and hydraulics model of a vertical
+Version 2.5 (November 2026). AHARRsim is the simulator; `aharrsim` is its Python package, its command and this repository. The core is a transient heat-transfer and hydraulics model of a vertical
 (or deviated / L-shaped) coaxial closed loop, 1–12+ km deep:
 
 * cold water is pumped **down the annulus** and returns hot **up the centre tubing** (or the reverse,
@@ -15,8 +15,10 @@ temperature, steam quality, pressures, pumping requirement, exergy and depth pro
 Since v2.0 the same solver also runs production, injection and U-tube wells, chains of wells and reservoir elements, and
 surface plants, so that one example of every geothermal development type can be run on a common basis (below).
 
-The simulator accompanies the paper "Swept rock or touched rock: a common-basis benchmark of twenty geothermal development types and an
-audit of their quoted capacities" (Wrobel, McGeer and Sellar); `paper/make_figs.py` draws its figures from `validation/results/`.
+The simulator accompanies two manuscripts by Wrobel, McGeer and Sellar: "AHARRsim: an open-source transient wellbore–reservoir–plant simulator for geothermal systems" (formulation, verification and the comparison
+with GEOPHIRES-X) and "Thermal resource requirements for geothermal power: effects of net-output accounting and flow heterogeneity" (the 22 reference cases, the sizing
+of swept-rock designs for net and gross targets, the flow-heterogeneity scenarios, the screening charts and the public project records). `paper/make_figs.py` draws their figures from `validation/results/`, and
+`REPRODUCE.md` lists the command and the result file behind every table and figure.
 The change history is in `CHANGELOG.md`.
 
 ## Heat delivered (reference design)
@@ -94,7 +96,9 @@ or assumed blocks (front-crossing time 4.5 and 10 years at the test flows): no n
 
 A report on the development-type study as of v2.0 (code changes, benchmark charts, a schematic and parameter card per type, time
 series, depth profiles and discussion) is `aharrsim_dev_types_report.html`, built by `report/build_dt_report.py`; types 10, 11, 14 and
-19, the basis of the type 8 figure and the circulation loads of the sealed loops have changed since (see above).
+19, the basis of the type 8 figure and the circulation loads of the sealed loops have changed since (see above). The report is kept as built:
+its script reads result fields of that release and does not run against the present results. The sensitivity of the plant output to ambient
+temperature, which the report tabulated, is now given by `validation/ambient.py` (`results/AM_ambient.json`).
 
 Reading: below about 80 °C the water is heat only; 80–120 °C gives a binary plant 10–20 % of a small exergy; 120–200 °C is the
 binary range; above 200 °C flash and steam plants take over. Anything that sweeps a convecting or fractured reservoir reaches megawatts
@@ -107,7 +111,8 @@ figures are test values, held only with enough flow through enough swept rock (n
 ## Uncertainty and open-system study (v2.1; figures as of v2.2)
 
 `validation/study_cl.py` and `validation/study_open.py` ask three questions. `report/build_st_report.py` wrote the v2.1 report
-(`report/aharrsim_uncertainty_report.html`), whose fractured-system figures are superseded by the ones below.
+(`report/aharrsim_uncertainty_report.html`), whose fractured-system figures are superseded by the ones below; the script does not run against
+the present results.
 
 1. **Closed-loop uncertainty** (types 7, 8, 20; tornado, flow sweep, 160-run Latin-hypercube Monte Carlo of full simulations; type 8
    at 30 kg/s since v2.2). Gradient and rock conductivity carry it (each 10–30 % on heat, two to three times that on electricity);
@@ -234,7 +239,7 @@ code-to-code comparisons.
 `validation/study_review.py` holds the calculations asked for in the review of the manuscript. The solver is that of v2.4. What changes in the benchmark is the circulation load of the sealed loops, now taken from the pressures at their two wellheads: the multilateral loop at 100 kg/s carries 0.04 rising to 0.16 MWe, so its net output at year 30 is 1.00 MWe in place of 1.16 MWe, the three heat-only loops (types 7, 9 and 16) show 0.04, 0.02 and 0.01 MWe of pumping, and the single-well EGS (type 11) carries 0.02 rising to 0.05 MWe, which lowers its lifetime net electricity from 7.5 to 5.5 GWh. No pumping is modelled for the cyclic examples (12, 13) and the heat store (17): their electricity is gross.
 
 ```
-python3 validation/study_review.py gross      # the designs of Table 7 for the same figures as gross targets       -> results/RV1_gross_need.json
+python3 validation/study_review.py gross      # the sized designs for the same figures as gross targets            -> results/RV1_gross_need.json
 python3 validation/study_review.py share      # a quarter and three quarters of the impedance near the wells       -> results/RV2_impedance_share.json
 python3 validation/study_review.py seeds      # 20 arrangements of the unequal flows instead of 5                  -> results/RV3_arrangements.json
 python3 validation/study_review.py red        # the Project Red fit at the produced, mean and injected rates       -> results/RV4_red_flow_basis.json
@@ -250,4 +255,4 @@ python3 validation/study_cl_timeouts.py flows       # the loop balance at 20, 30
 
 `validation/dev_types.py` now records, for every benchmark case, the number of steps on which the feed-pressure floor was active (`feed_floor`) and, for
 the wells that flow unaided, how far the stated reservoir pressure and productivity index fall short of the computed bottom-hole pressure
-(`inflow_short_MPa`). Results and findings are in `CHANGELOG.md`; `REPRODUCE.md` lists the command and the result file behind every table and figure of the manuscript.
+(`inflow_short_MPa`). Results and findings are in `CHANGELOG.md`; `REPRODUCE.md` lists the command and the result file behind every table and figure of the two manuscripts.

@@ -1,11 +1,13 @@
-"""Figures 1-13 of the Geothermics manuscript, drawn from validation/results/*.json.
+"""Figures of the two manuscripts, drawn from validation/results/*.json. Each figure has a name; PAPER lists them in the order of each paper.
 
     python make_figs.py                all figures
-    python make_figs.py 5 9 11         selected figures
+    python make_figs.py A              the figures of the simulator paper (A), of the benchmark paper (B) or of its Additional file 1 (S)
+    python make_figs.py B 5 9          figures 5 and 9 of the benchmark paper
+    python make_figs.py verif temps    figures by name
     AUDIT=1 python make_figs.py        also check the lettering of each figure (see audit); AUDIT_JSON=file keeps the findings
 
-The figures are drawn at the journal's widths (188 mm for the full width, 140 mm for one and a half columns) and saved at exactly that
-size, with no lettering below 7 points, so that the printed size of the lettering is the size set here.
+The figures are drawn 188 mm wide (140 mm for the narrower ones) and saved at exactly that size, with no lettering below 7 points.
+Printed at the 170 mm full width of Geothermal Energy they are reduced to 0.90 of that size, and the smallest lettering to 6.3 points.
 """
 import json
 import math
@@ -35,6 +37,8 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8.5, "axes.title
                      "legend.columnspacing": 1.2, "legend.labelspacing": 0.35})
 C = ["#1f77b4", "#d62728", "#2ca02c", "#ff7f0e", "#9467bd", "#8c564b", "#17becf", "#7f7f7f"]
 YEAR = 365.25 * 86400.0
+NAME = "AHARRsim"            # the simulator as it is written in the figures
+TABLE_DESIGNS = "5"          # number, in the benchmark manuscript, of the table of sized designs that four legends cite
 
 
 def L(n):
@@ -219,8 +223,8 @@ def along(ax, text, p, q, side=1, gap=6.5, **kw):
                        rotation_mode="anchor", ha="center", va="center", **kw)
 
 
-# ------------------------------------------------------------------ Fig. 1
-def fig1():
+# ------------------------------------------------------------------ temps (benchmark paper)
+def fig_temps():
     R = {float(r["id"]): r for r in L("DT_types")}
     fig, axs, key = panels_with_keys(3, 2, figsize=(7.4, 8.1), key_after=1, key_height=0.31)
 
@@ -256,11 +260,11 @@ def fig1():
     ax.set_xlim(0, 15); ax.set_xlabel("Time (years)"); ax.set_ylabel("Produced water (°C)"); ax.set_title("(f) SAGD heat store (17)", loc="left"); ax.legend(loc="upper right")
     key_legend(fig, key[0], hc, 0.012, ncol=2, columnspacing=1.0)
     key_legend(fig, key[1], hd, 0.525, ncol=2, columnspacing=1.0)
-    save(fig, "fig02_temperature.png")
+    save(fig, "temps.png")
 
 
-# ------------------------------------------------------------------ Fig. 2
-def fig2():
+# ------------------------------------------------------------------ scatter (benchmark paper)
+def fig_scatter():
     S = {float(r["id"]): r for r in L("DT_summary")}
     fig, (ax, st) = plt.subplots(2, 1, figsize=(5.5, 4.7), sharex=True, layout="constrained", gridspec_kw=dict(height_ratios=[5.0, 1.45]))
     fig.get_layout_engine().set(hspace=0.0, h_pad=0.035)
@@ -294,11 +298,11 @@ def fig2():
     st.set_ylim(4.6, -0.6); st.set_yticks([]); st.grid(axis="y", visible=False)
     st.text(335, 2.0, "no net electricity at the horizon", fontsize=FS, color=MUTED, va="center", ha="right")
     st.set_xlim(0, 340); st.set_xlabel("Wellhead temperature at the horizon (°C)")
-    save(fig, "fig03_scatter.png")
+    save(fig, "scatter.png")
 
 
-# ------------------------------------------------------------------ Fig. 3
-def fig3():
+# ------------------------------------------------------------------ capacity (benchmark paper)
+def fig_capacity():
     from matplotlib.legend_handler import HandlerTuple
     from matplotlib.patches import Patch
     S = {float(r["id"]): r for r in L("DT_summary")}
@@ -341,16 +345,16 @@ def fig3():
                         Line2D([], [], marker="o", mfc="none", mec=C[0], mew=1.3, ms=6.5, ls=""), Line2D([], [], marker="o", color=C[1], ms=5, ls="")],
                labels=["reported (bar: range; tick: one figure)", "reported for a different system (types 7 and 20)", "model, year 1", "model, horizon"],
                handler_map={tuple: HandlerTuple(ndivide=None, pad=0.6)}, loc="outside lower center", ncol=2, fontsize=FS, columnspacing=1.6, handlelength=3.0)
-    save(fig, "fig04_claims.png")
+    save(fig, "capacity.png")
 
 
-# ------------------------------------------------------------------ Fig. 4
-def fig4():
-    V9 = L("V9_single_well"); V9b = L("V9b_twophase_production_mode"); B4 = L("B4_geocluster_utube"); V11 = L("V11_plant"); V10 = L("V10_reservoir"); CF = L("ST2_confirm")
+# ------------------------------------------------------------------ verif (simulator paper)
+def fig_verif():
+    V9 = L("V9_single_well"); V9b = L("V9b_twophase_production_mode"); B4 = L("B4_geocluster_utube"); V11 = L("V11_plant"); V10 = L("V10_reservoir"); V1 = L("V1_steady")
     fig, axs, key = panels_with_keys(3, 2, figsize=(7.4, 8.5), key_after=1, key_height=0.31)
     ax = axs[0]; rr = V9["ramey"]["rows"]
-    ax.plot([r["t_days"] for r in rr], [r["T_wh_model"] for r in rr], "o-", ms=4.5, color=C[0], label="aharrsim, IAPWS water")
-    ax.plot([r["t_days"] for r in rr], [r["T_wh_model_constant_fluid"] for r in rr], "s-", ms=4.5, color=C[2], label="aharrsim, constant properties")
+    ax.plot([r["t_days"] for r in rr], [r["T_wh_model"] for r in rr], "o-", ms=4.5, color=C[0], label=f"{NAME}, IAPWS water")
+    ax.plot([r["t_days"] for r in rr], [r["T_wh_model_constant_fluid"] for r in rr], "s-", ms=4.5, color=C[2], label=f"{NAME}, constant properties")
     ax.plot([r["t_days"] for r in rr], [r["T_wh_ramey"] for r in rr], "D--", ms=4.5, color="#555", label="Ramey / Hasan–Kabir")
     ax.set_xscale("log"); ax.set_ylim(148.9, 157.8); ax.set_xlabel("Time (days)"); ax.set_ylabel("Wellhead temperature (°C)")
     ax.set_title("(a) 3 km producer, 20 kg/s, 160 °C feed", loc="left"); ax.legend(loc="lower right")
@@ -370,36 +374,50 @@ def fig4():
     hc = ax.get_legend_handles_labels()[0]
     ax = axs[3]
     b = [r for r in V11 if r["kind"] == "binary"]; f35 = [r for r in V11 if r["kind"] == "flash, condenser 35 C"]; f40 = [r for r in V11 if r["kind"] == "flash, condenser 40 C"]
-    h1 = ax.plot([r["T_in_C"] for r in b], [r["eta_u_cycle"] for r in b], "o-", ms=4.5, color=C[0], label="aharrsim")
+    h1 = ax.plot([r["T_in_C"] for r in b], [r["eta_u_cycle"] for r in b], "o-", ms=4.5, color=C[0], label=NAME)
     h1 += ax.plot([r["T_in_C"] for r in b], [r["eta_u_geophires_sub"] for r in b], "D--", ms=4.5, color="#555", label="GEOPHIRES, subcritical")
     h1 += ax.plot([r["T_in_C"] for r in b], [r["eta_u_geophires_super"] for r in b], "D:", ms=4.5, color="#999", label="GEOPHIRES, supercritical")
-    h2 = ax.plot([r["T_in_C"] for r in f35], [r["eta_u_double"] for r in f35], "o-", ms=4.5, color=C[1], label="aharrsim, 35 °C")
-    h2 += ax.plot([r["T_in_C"] for r in f40], [r["eta_u_double"] for r in f40], "o-", ms=4.5, color=C[3], label="aharrsim, 40 °C")
+    h2 = ax.plot([r["T_in_C"] for r in f35], [r["eta_u_double"] for r in f35], "o-", ms=4.5, color=C[1], label=f"{NAME}, 35 °C")
+    h2 += ax.plot([r["T_in_C"] for r in f40], [r["eta_u_double"] for r in f40], "o-", ms=4.5, color=C[3], label=f"{NAME}, 40 °C")
     h2 += ax.plot([r["T_in_C"] for r in f35], [r["eta_u_geophires_double"] for r in f35], "D--", ms=4.5, color=C[4], label="GEOPHIRES")
     ax.set_xlabel("Inlet temperature (°C)"); ax.set_ylabel("Utilisation efficiency"); ax.set_title("(d) Plant models against GEOPHIRES", loc="left")
     ax = axs[4]; sf = V10["sharp_front"]
     ax.plot(sf["x"], sf["mpmath"], "-", color="#555", lw=2.2, alpha=0.5, label="30-digit reference")
     ax.plot(sf["x"], sf["dehoog"], "o", color=C[0], ms=4, label="de Hoog et al. (used)")
     ax.plot(sf["x"], sf["stehfest"], "s--", color=C[1], ms=3.5, lw=1, label="Gaver–Stehfest, N = 14")
-    ax.set_xlabel("x = t / t$_s$"); ax.set_ylabel("Outlet temperature drop, T$_D$"); ax.set_title("(e) Fracture solution at a sharp front", loc="left"); ax.legend(loc="upper left")
-    ax = axs[5]
+    ax.set_xlabel("Time over front-crossing time, t / t$_s$"); ax.set_ylabel("Outlet temperature drop, T$_D$"); ax.set_title("(e) Fracture solution at a sharp front", loc="left"); ax.legend(loc="upper left")
+    ax = axs[5]                                              # maximum error against the exact steady solutions as the cells are halved
+    for i, c in enumerate(V1):
+        ax.plot([r["dz"] for r in c["rows"]], [r["err_max"] for r in c["rows"]], "o-", ms=3.8, color=C[0], lw=1.0, label="coaxial loop, three cases" if i == 0 else None)
+    for i, c in enumerate(V9["steady"]):
+        ax.plot([r["dz"] for r in c["rows"]], [r["err_max"] for r in c["rows"]], "s-", ms=3.8, color=C[1], lw=1.0, mfc="white", label="single channel, three cases" if i == 0 else None)
+    xs = np.array([12.5, 400.0]); ax.plot(xs, 4.0e-8 * xs ** 2, color="#555", lw=0.9, ls="--", label="second order")
+    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xticks([12.5, 25, 50, 100, 200, 400]); ax.set_xticklabels(["12.5", "25", "50", "100", "200", "400"])
+    ax.minorticks_off(); ax.set_xlabel("Cell size (m)"); ax.set_ylabel("Maximum error (K)"); ax.set_title("(f) Convergence to the exact steady solutions", loc="left")
+    ax.legend(loc="upper left")
+    kw = dict(title_fontsize=FS, alignment="left")
+    key_legend(fig, key[0], hc, 0.012, ncol=2, title="depth + lateral, flow, gradient", columnspacing=1.0, handlelength=1.5, **kw)
+    key_legend(fig, key[1], h1, 0.535, ncol=1, title="binary (ORC)", **kw)
+    key_legend(fig, key[1], h2, 0.775, ncol=1, title="double flash (condenser)", **kw)
+    save(fig, "verif.png")
+
+
+def fig_confirm():
+    CF = L("ST2_confirm")
+    fig, ax = plt.subplots(figsize=(3.54, 3.2), layout="constrained")
     for sid, col, nm in ((10, C[0], "10"), (14, C[1], "14"), (141, C[2], "14b"), (19, C[3], "19")):
         xs = [g for c in CF if c.get("sid") == sid and "failed" not in c for g in c["gross"]]
         ys = [g for c in CF if c.get("sid") == sid and "failed" not in c for g in c["screen_gross"]]
         ax.scatter(np.maximum(xs, 0.05), np.maximum(ys, 0.05), s=14, facecolor="white", edgecolor=col, lw=1, label=f"type {nm}", zorder=3)
     ax.plot([0.04, 100], [0.04, 100], color="#555", lw=0.8, ls="--")
     ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(0.04, 100); ax.set_ylim(0.04, 100)
-    ax.set_xlabel("Gross electricity, full chain (MWe)"); ax.set_ylabel("Gross electricity,\nscreening form (MWe)"); ax.set_title("(f) Screening form against the full chain", loc="left")
+    ax.set_xlabel("Gross electricity, full chain (MWe)"); ax.set_ylabel("Gross electricity,\nscreening form (MWe)")
     ax.legend(loc="upper left")
-    kw = dict(title_fontsize=FS, alignment="left")
-    key_legend(fig, key[0], hc, 0.012, ncol=2, title="depth + lateral, flow, gradient", columnspacing=1.0, handlelength=1.5, **kw)
-    key_legend(fig, key[1], h1, 0.535, ncol=1, title="binary (ORC)", **kw)
-    key_legend(fig, key[1], h2, 0.775, ncol=1, title="double flash (condenser)", **kw)
-    save(fig, "fig01_verification.png")
+    save(fig, "confirm.png")
 
 
-# ------------------------------------------------------------------ Fig. 5
-def fig5():
+# ------------------------------------------------------------------ geophires (simulator paper)
+def fig_geophires():
     G = L("GX_compare")["rows"]
     fig, axs = plt.subplots(1, 3, figsize=(7.4, 3.2), layout="constrained")
     mk = ["o", "s", "D", "^", "v", "P", "X", "*", "<", ">"]
@@ -413,14 +431,14 @@ def fig5():
         r = next(g for g in G if g["id"] == i_)
         ax.annotate(i_, (sum(r["gx_T"]) / 2, r["coax_T"][0]), xytext=(0, -9), textcoords="offset points", fontsize=FS, color=INK, ha="center", va="center")
     ax.set_xlim(25, 400); ax.set_ylim(25, 400)
-    ax.set_xlabel("GEOPHIRES (°C)"); ax.set_ylabel("aharrsim (°C)"); ax.set_title("(a) Produced temperature,\ntwo times per case", loc="left")
+    ax.set_xlabel("GEOPHIRES (°C)"); ax.set_ylabel(f"{NAME} (°C)"); ax.set_title("(a) Produced temperature,\ntwo times per case", loc="left")
     ax = axs[1]
     for i_, (xl, yl, ha) in (("14", (3.9, 125.0, "right")), ("14b", (9.9, 150.0, "left"))):
         r = next(g for g in G if g["id"] == i_); m, col = sty[i_]; h = r["hist"]
         ax.plot(h["t"], h["coax_T"], color=col)
         ax.scatter(h["t"], h["gx_T"], s=14, marker=m, facecolor="white", edgecolor=col, lw=0.9, zorder=3)
         ax.text(xl, yl, i_, fontsize=FS, color=INK, ha=ha, va="center")
-    ax.set_xlim(0, 20); ax.set_xlabel("Time (years)"); ax.set_ylabel("Produced water (°C)"); ax.set_title("(b) Breakthrough: lines aharrsim,\nmarkers GEOPHIRES", loc="left")
+    ax.set_xlim(0, 20); ax.set_xlabel("Time (years)"); ax.set_ylabel("Produced water (°C)"); ax.set_title(f"(b) Breakthrough: lines {NAME},\nmarkers GEOPHIRES", loc="left")
     ax = axs[2]
     LO, FLOOR = 0.015, 0.03; mid = math.sqrt(LO * FLOOR)                     # outputs below FLOOR are drawn inside the shaded bands
     ax.axhspan(LO, FLOOR, color="#ececec", lw=0, zorder=0); ax.axvspan(LO, FLOOR, color="#ececec", lw=0, zorder=0)
@@ -431,11 +449,11 @@ def fig5():
     ax.plot([FLOOR, 20], [FLOOR, 20], color="#555", lw=0.8, ls="--")
     ax.text(17, mid, "below 0.03 MW", fontsize=FS, color=MUTED, ha="right", va="center")
     ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(LO, 20); ax.set_ylim(LO, 20)
-    ax.set_xlabel("GEOPHIRES (MW)"); ax.set_ylabel("aharrsim (MW)"); ax.set_title("(c) Gross electricity\n(heat for case 1)", loc="left")
+    ax.set_xlabel("GEOPHIRES (MW)"); ax.set_ylabel(f"{NAME} (MW)"); ax.set_title("(c) Gross electricity\n(heat for case 1)", loc="left")
     order = sorted(sty, key=lambda k: float(k.replace("b", ".5")))
-    hs = [Line2D([], [], ls="", marker="", label="example")] + [Line2D([], [], ls="", marker=sty[k][0], mfc="white", mec=sty[k][1], mew=1.1, ms=5.5, label=k) for k in order]
+    hs = [Line2D([], [], ls="", marker="", label="case")] + [Line2D([], [], ls="", marker=sty[k][0], mfc="white", mec=sty[k][1], mew=1.1, ms=5.5, label=k) for k in order]
     fig.legend(handles=hs, loc="outside lower center", ncol=len(hs), fontsize=FS, columnspacing=1.3, handletextpad=0.2, handlelength=1.2)
-    save(fig, "fig06_geophires.png")
+    save(fig, "geophires.png")
 
 
 BAR_FULL, BAR_PALE, BAND = ("#1f77b4", "#d62728"), ("#9ac2dd", "#ed9e9e"), "#e6e6e6"       # below | above base; paler for a design variable
@@ -469,14 +487,14 @@ def tornado_key(fig, design=False, quoted=False, sample="P10–P90 and median of
         hs.append(((Patch(facecolor=BAR_PALE[0], lw=0), Patch(facecolor=BAR_PALE[1], lw=0)), "the same for a design variable"))
     hs.append((Line2D([], [], color="k", lw=0.9, ls="--"), "base case"))
     if quoted:
-        hs.append((Line2D([], [], color="k", lw=1.0, ls=(0, (1, 1.6))), "published capacity (Table 7)"))
+        hs.append((Line2D([], [], color="k", lw=1.0, ls=(0, (1, 1.6))), f"published capacity (Table {TABLE_DESIGNS})"))
     hs.append(((Patch(facecolor=BAND, lw=0), Line2D([], [], color="#6e6e6e", lw=1.1)), sample))
     fig.legend(handles=[h for h, _ in hs], labels=[l for _, l in hs], handler_map={tuple: HandlerTuple(ndivide=None, pad=0.3)}, loc="outside lower center", ncol=ncol,
                fontsize=FS, columnspacing=2.0, handlelength=2.6)
 
 
-# ------------------------------------------------------------------ Fig. 6
-def fig6():
+# ------------------------------------------------------------------ loopsens (benchmark paper)
+def fig_loopsens():
     import study_cl as CL
     by = {(r["case"], r["tag"]): r for r in L("ST1_oat") if "failed" not in r and r["case"] != 8}
     by.update({(r["case"], r["tag"]): r for r in L("ST1_oat_8_m30") if "failed" not in r})          # type 8 at the flow that suits electricity (30 kg/s)
@@ -496,11 +514,11 @@ def fig6():
         mc = np.percentile([r["30"][key] for r in MC if r["case"] == c and "failed" not in r], [10, 50, 90])
         tornado(ax, rows, base, mc, xl, ttl, wrap=True)
     tornado_key(fig, design=True)
-    save(fig, "fig07_closed_loop_uncertainty.png")
+    save(fig, "loopsens.png")
 
 
-# ------------------------------------------------------------------ Fig. 7
-def fig7():
+# ------------------------------------------------------------------ designs (benchmark paper)
+def fig_designs():
     import study_open as OP
     S = L("ST2_screen")["systems"]
     G = L("RV1_gross_need")["systems"]
@@ -514,12 +532,12 @@ def fig7():
         if j == 0:
             ax.set_ylabel("30-year mean net (MWe)"); ax.legend(loc="lower right")
         ax = axs[1, j]
-        r0 = o["flow"][0]["rows"]; ax.plot([r["m"] for r in r0], [r["mean_net"] for r in r0], "k--", lw=1, label="example fractures, volume ×1")
+        r0 = o["flow"][0]["rows"]; ax.plot([r["m"] for r in r0], [r["mean_net"] for r in r0], "k--", lw=1, label="original fractures, volume ×1")
         for i, v in enumerate([v for v in o["volume"] if v["vf"] in (1, 2, 4, 8, 16)]):
             ax.plot([r["m"] for r in v["rows"]], [r["mean_net"] for r in v["rows"]], "o-", ms=2.3, color=C[i], label=f"fractures 10 m apart, volume ×{v['vf']}")
         for qq in q:
             ax.axhline(qq, color="k", lw=1.0, ls=(0, (1, 1.6)))
-        for row in G[sid]["rows"]:                          # the designs of Table 7: the figure as a net target and as a gross target
+        for row in G[sid]["rows"]:                          # the table of sized designs: the figure as a net target and as a gross target
             for key, face in (("net_basis", "k"), ("gross_basis", "white")):
                 if row[key]:
                     ax.plot(row[key]["m"], row[key]["mean_net"], "*", ms=9.5, mfc=face, mec="k", mew=0.9, zorder=6, clip_on=False)
@@ -529,14 +547,14 @@ def fig7():
     h, l = axs[1, 0].get_legend_handles_labels()
     l = [t.replace("fractures 10 m apart, ", "") for t in l]
     h.append(Line2D([], [], color="k", lw=1.0, ls=(0, (1, 1.6)))); l.append("published capacity")
-    h.append(Line2D([], [], ls="", marker="*", ms=9.5, mfc="k", mec="k", mew=0.9)); l.append("net-target design of Table 7")
-    h.append(Line2D([], [], ls="", marker="*", ms=9.5, mfc="white", mec="k", mew=0.9)); l.append("gross-target design of Table 7")
+    h.append(Line2D([], [], ls="", marker="*", ms=9.5, mfc="k", mec="k", mew=0.9)); l.append(f"net-target design of Table {TABLE_DESIGNS}")
+    h.append(Line2D([], [], ls="", marker="*", ms=9.5, mfc="white", mec="k", mew=0.9)); l.append(f"gross-target design of Table {TABLE_DESIGNS}")
     fig.legend(h, l, loc="outside lower center", ncol=5, fontsize=FS, columnspacing=1.3, handlelength=1.6, title="Bottom row", title_fontsize=FS)
-    save(fig, "fig08_fractured_sweeps.png")
+    save(fig, "designs.png")
 
 
-# ------------------------------------------------------------------ Fig. 8
-def fig8():
+# ------------------------------------------------------------------ fracunc (benchmark paper)
+def fig_fracunc():
     import study_open as OP
     P3 = L("ST3_open_uncertainty")["systems"]
     fig, axs = plt.subplots(2, 2, figsize=(7.4, 5.6), layout="constrained"); axs = axs.ravel()
@@ -553,11 +571,11 @@ def fig8():
             rows.append((SH.get(t["var"], t["label"]), lo, hi, False))
         tornado(ax, rows, base, d["mc"]["15"]["mean_net"], "Mean net electricity (MWe)", ttl, quoted=sorted(set(OP.SYS[int(sid)]["quoted"]))[:1])
     tornado_key(fig, quoted=True, sample="Monte Carlo P10–P90 and median, 15 °C ambient")
-    save(fig, "fig09_fractured_uncertainty.png")
+    save(fig, "fracunc.png")
 
 
-# ------------------------------------------------------------------ Fig. 9
-def fig9():
+# ------------------------------------------------------------------ fracchart (benchmark paper)
+def fig_fracchart():
     SC = L("SC_screening")["swept"]; FE = L("FE_field_cases")["red"]
     X, Y = np.meshgrid(SC["x"], SC["y"]); TH = np.array(SC["theta"])
     fig, ax = plt.subplots(figsize=(5.5, 5.35), layout="constrained")
@@ -597,19 +615,19 @@ def fig9():
     ax.scatter(cf_["x_end"], cf_["y_end"], s=44, marker="^", facecolor="white", edgecolor=C[1], lw=1.1, zorder=6)     # moved up: fewer fractures, wider slabs
     ax.scatter(cv["x_end"], cv["y_end"], s=44, marker=">", facecolor="white", edgecolor=C[1], lw=1.1, zorder=6)       # moved right: less volume, flushed sooner
     ax.annotate("30 yr", (xr[-1], yr[-1]), xytext=(6, 12), textcoords="offset points", fontsize=FS, color=INK, ha="center", va="center")
-    hs = [Line2D([], [], marker="o", color="k", ls="", ms=5, label="example at 30 years, with its type number"),
-          Line2D([], [], marker="*", mfc="white", mec="k", ls="", ms=8, label="net-target design of Table 7"),
+    hs = [Line2D([], [], marker="o", color="k", ls="", ms=5, label="reference case at 30 years, with its type number"),
+          Line2D([], [], marker="*", mfc="white", mec="k", ls="", ms=8, label=f"net-target design of Table {TABLE_DESIGNS}"),
           Line2D([], [], color=C[1], ls="--", lw=1.1, label="Project Red at 36 kg/s, 0.3 to 30 years"),
           Line2D([], [], marker="D", color=C[1], ls="", ms=4.5, label="Project Red at day 614, as published"),
           Line2D([], [], marker="^", mfc="white", mec=C[1], mew=1.1, ls="", ms=5.5, label="the same, 45 % of the fractures active"),
           Line2D([], [], marker=">", mfc="white", mec=C[1], mew=1.1, ls="", ms=5.5, label="the same, half the volume swept")]
     fig.legend(handles=hs, loc="outside lower center", ncol=2, fontsize=FS, columnspacing=1.6)
     ax.grid(False)
-    save(fig, "fig11_swept_map.png")
+    save(fig, "fracchart.png")
 
 
-# ------------------------------------------------------------------ Fig. 10
-def fig10():
+# ------------------------------------------------------------------ loopchart (benchmark paper)
+def fig_loopchart():
     from matplotlib.legend_handler import HandlerTuple
     SC = L("SC_screening"); T = SC["touched"]; FE = L("FE_field_cases")["geretsried"]; LF = L("SC_loop_flow")
     S = {float(r["id"]): r for r in L("DT_summary")}
@@ -648,11 +666,11 @@ def fig10():
     key_legend(fig, key[1], [(c1, c30), (t1, t30), st, eb], 0.555, ncol=1, handler_map={tuple: HandlerTuple(ndivide=None, pad=0.5)}, handlelength=2.2,
                labels=["type 8 at 100 kg/s: year 1 (open) and year 30 (filled)", "type 8 at 30 kg/s: year 1 (open) and year 30 (filled)", "Geretsried, nameplate per loop",
                        "Geretsried loop 1, as reported at 0.4 yr"])
-    save(fig, "fig12_touched_chart.png")
+    save(fig, "loopchart.png")
 
 
-# ------------------------------------------------------------------ Fig. 11
-def fig11():
+# ------------------------------------------------------------------ field (benchmark paper)
+def fig_field():
     FE = L("FE_field_cases")["red"]
     fig, axs, key = panels_with_keys(1, 2, figsize=(7.4, 3.75), key_after=0, key_height=0.11, width_ratios=[1.45, 1])
     ax = axs[0]
@@ -692,7 +710,7 @@ def fig11():
     ax.set_xlim(0.3, 1.0); ax.set_ylim(0.2, 1.0); ax.set_xlabel("Swept share of the published volume, φ"); ax.set_ylabel("Active share of the fractures, f")
     ax.set_title("(b) Misfit to the record (K)", loc="left"); ax.grid(False)
     key_legend(fig, key[0], hs, 0.03, ncol=3, columnspacing=1.5)
-    save(fig, "fig13_project_red.png")
+    save(fig, "field.png")
 
 
 SCEN_COL = dict(even="#666666", good="#2ca02c", moderate="#ff7f0e", poor="#d62728")
@@ -733,14 +751,14 @@ def fig_lifetime():
     ax.set_xlabel("Energy over the simulated life per kilometre of hole (GWh/km)")
     ax.grid(axis="y", visible=False)
     h = [Line2D([], [], marker="o", ls="", color="#333", ms=5.5, label="net electricity"), Line2D([], [], marker="s", ls="", mfc="white", mec="#333", ms=5, label="heat"),
-         Line2D([], [], marker="D", ls="", mfc="white", mec="#d62728", ms=5, label="net electricity, net-target design of Table 7 (uniform flow)"),
+         Line2D([], [], marker="D", ls="", mfc="white", mec="#d62728", ms=5, label=f"net electricity, net-target design of Table {TABLE_DESIGNS} (uniform flow)"),
          Line2D([], [], marker="|", ls="-", color="#d62728", ms=5, lw=0.9, label="the same design with high, moderate and low flow heterogeneity")]
     h += [Line2D([], [], marker="o", ls="", color=c, ms=5.5, label=n) for c, n in zip(gcol, gname)]
     fig.legend(handles=h, fontsize=FS, loc="outside lower center", ncol=2, columnspacing=2.0)
-    save(fig, "fig05_lifetime.png")
+    save(fig, "lifetime.png")
 
 
-def fig_rock():
+def fig_hetero():
     """Rock quality: flow allocation, outlet temperature under the three scenarios, effect of the scale of the unevenness."""
     from scipy.stats import norm
     from scipy.special import erfinv
@@ -793,14 +811,23 @@ def fig_rock():
     ax.set_xscale("log"); ax.set_xlim(8, 1000); ax.set_ylim(0, 1.08)
     ax.set_xlabel("Width over which the flow varies (m)"); ax.set_ylabel("30-year mean of the\nretained temperature rise")
     ax.set_title("(c) Scale of the heterogeneity", loc="left")
-    save(fig, "fig10_rock_quality.png")
+    save(fig, "hetero.png")
 
 
-FIGS = {1: fig4, 2: fig1, 3: fig2, 4: fig3, 5: fig_lifetime, 6: fig5, 7: fig6, 8: fig7, 9: fig8, 10: fig_rock, 11: fig9, 12: fig10, 13: fig11}
+FIG = {"verif": fig_verif, "geophires": fig_geophires, "temps": fig_temps, "scatter": fig_scatter, "capacity": fig_capacity, "lifetime": fig_lifetime,
+       "confirm": fig_confirm, "loopsens": fig_loopsens, "designs": fig_designs, "fracunc": fig_fracunc, "hetero": fig_hetero, "fracchart": fig_fracchart,
+       "loopchart": fig_loopchart, "field": fig_field}
+PAPER = {"A": ["verif", "geophires"],                                                        # the simulator paper
+         "B": ["temps", "lifetime", "confirm", "designs", "fracchart", "hetero", "fracunc", "loopchart", "loopsens", "field"],   # the benchmark paper, Figs 1-10
+         "S": ["scatter", "capacity"]}                                                       # its Additional file 1, Figs S1 and S2
 if __name__ == "__main__":
-    which = [int(a) for a in sys.argv[1:]] or list(FIGS)
-    for n in which:
-        FIGS[n]()
+    args = sys.argv[1:]
+    if args and args[0] in PAPER:
+        names = [PAPER[args[0]][int(k) - 1] for k in args[1:]] or PAPER[args[0]]
+    else:
+        names = args or list(FIG)
+    for n in names:
+        FIG[n]()
     if os.environ.get("AUDIT_JSON"):
         with open(os.environ["AUDIT_JSON"], "w") as f:
             json.dump(AUDIT_LOG, f, indent=1)
